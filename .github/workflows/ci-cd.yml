@@ -22,3 +22,6 @@ jobs:
           pip install -r requirements-dev.txt 
       - name: Run tests
         run: python -m pytest -v    
+
+      - name: Build Docker image
+        run: docker build -t roman-app:${{ github.sha }} .
