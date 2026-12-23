@@ -1,0 +1,22 @@
+# Terraform working directory
+.terraform/
+
+# Terraform state files
+*.tfstate
+*.tfstate.*
+
+# Variable values
+terraform.tfvars
+*.tfvars
+
+# Secrets and credentials
+*.pem
+*.key
+.aws/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
