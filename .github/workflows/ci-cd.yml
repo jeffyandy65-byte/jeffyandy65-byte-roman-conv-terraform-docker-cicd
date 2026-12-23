@@ -23,7 +23,3 @@ jobs:
             - name: Run tests
       - name: Run tests
         run: python -m pytest -v    
-    
-        
-
-      
