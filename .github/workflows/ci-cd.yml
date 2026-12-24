@@ -43,3 +43,23 @@ jobs:
       - name: Push Docker image to ECR
         run: |
           docker push 222758971081.dkr.ecr.us-east-1.amazonaws.com/roman-app:${{ github.sha }}    
+      - name: Deploy to EC2 through SSM
+        env:
+          IMAGE_URI: "222758971081.dkr.ecr.us-east-1.amazonaws.com/roman-app:${{ github.sha }}"
+        run: |
+         COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "${{ vars.EC2_INSTANCE_ID }}" \
+            --document-name "AWS-RunShellScript" \
+             --parameters 'commands=[
+              "aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 222758971081.dkr.ecr.us-east-1.amazonaws.com",
+              "docker pull '"$IMAGE_URI"'",
+              "docker stop roman-app || true",
+              "docker rm roman-app || true",
+              "docker run -d --name roman-app --restart unless-stopped -p 80:5000 '"$IMAGE_URI"'"
+            ]' \
+            --query "Command.CommandId" \
+            --output text)
+            echo "SSM Command ID: $COMMAND_ID"
+            aws ssm wait command-executed \
+            --command-id "$COMMAND_ID" \
+            --instance-id "${{ vars.EC2_INSTANCE_ID }}"
