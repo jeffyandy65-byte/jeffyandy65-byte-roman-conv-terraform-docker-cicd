@@ -26,20 +26,6 @@ jobs:
           pip install -r requirements-dev.txt 
       - name: Run tests
         run: python -m pytest -v 
-      - name: Inspect OIDC claims
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const token = await core.getIDToken('sts.amazonaws.com');
-            const payload = JSON.parse(
-              Buffer.from(token.split('.')[1], 'base64url').toString('utf8')
-            );
-
-            core.info(JSON.stringify({
-              iss: payload.iss,
-              aud: payload.aud,
-              sub: payload.sub
-            }, null, 2));
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -48,4 +34,12 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t roman-app:${{ github.sha }} .
-     
+      - name: Login to Amazon ECR
+        run: |
+          aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 222758971081.dkr.ecr.us-east-1.amazonaws.com
+      - name: Tag Docker image
+        run: |
+          docker tag roman-app:${{ github.sha }} 222758971081.dkr.ecr.us-east-1.amazonaws.com/roman-app:${{ github.sha }}
+      - name: Push Docker image to ECR
+        run: |
+          docker push 222758971081.dkr.ecr.us-east-1.amazonaws.com/roman-app:${{ github.sha }}    
